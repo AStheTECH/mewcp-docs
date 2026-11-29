@@ -1,0 +1,74 @@
+---
+title: How to Connect Mistral Vibe to MewCP
+navigation_label: Mistral Vibe
+description: Add MewCP to Mistral Vibe, formerly Le Chat, as a custom MCP connector, sign in with your MewCP account, and reach every app you have connected.
+---
+
+Mistral Vibe, formerly Le Chat, is Mistral's AI assistant. In Work mode it can add any remote MCP server as a custom connector and sign in to it with OAuth. Add MewCP once, and Mistral Vibe can use every app you have connected in MewCP: Gmail, Calendar, Slack, GitHub and the rest. There is no API key to paste.
+
+---
+
+## Before you start
+
+- **A Mistral Vibe account.** Only an admin can add connectors. On Free, Pro and Student plans, that is the account owner
+- **A MewCP account** with **at least one app connected** under [Apps](https://mewcp.com/dashboard/apps)
+
+---
+
+## Set up MewCP
+
+<Stepper>
+
+1. **Open Connectors**
+
+   Open the [Connectors page](https://chat.mistral.ai/connections), click **+ Add Connector**, then switch to the **Custom MCP Connector** tab.
+
+1. **Add the server**
+
+   Set the connector name to `mewcp` (no spaces), paste this server URL, and click **Connect**:
+
+   ```
+   https://gateway.mewcp.com/personal/mcp
+   ```
+
+1. **Sign in to MewCP**
+
+   Mistral detects the sign-in and opens MewCP's consent screen. Sign in and click **Allow access**. No API key needed.
+
+</Stepper>
+
+This is the entire configuration. One connector reaches every app you have connected, and connecting another app later needs no change here.
+
+---
+
+## Check it works
+
+Start a new chat and ask:
+
+```
+List the tools you can use from MewCP.
+```
+
+You will see four tools, not the tools of every app: `search`, `get_schema`, `manage_connections` and `call_tool`. That is expected. Mistral Vibe uses them to find and run the right tool for whatever you ask. See [How MewCP works](/mewcp/getting-started#how-mewcp-works).
+
+To skip approval prompts, open **My Connectors → mewcp → Functions** and turn on **Always allow** for read tools.
+
+---
+
+## Troubleshooting
+
+### You cannot add a connector
+
+Only an admin can add connectors. On Free, Pro and Student plans, sign in as the account owner.
+
+### Sign-in fails
+
+Connect the MewCP connector again to restart sign-in. See [OAuth Sign-In](/mewcp/authentication/oauth-sign-in#troubleshooting) for errors on the sign-in page.
+
+### A `403` says your plan's billing period has ended
+
+Your MewCP plan needs renewing under [Billing](https://mewcp.com/dashboard/billing).
+
+---
+
+_Last updated on 29 November 2026._

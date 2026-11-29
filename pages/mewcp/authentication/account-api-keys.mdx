@@ -3,17 +3,19 @@ title: Account API Keys
 description: Keys for programmatic access to MewCP management APIs from your backend.
 ---
 
-An **Account API Key** authenticates programmatic calls to MewCP's management APIs. Your backend uses this key to start OAuth flows for audience, get hosted credential form URLs, and manage audience member credential state via the [MewCP Auth API](/mewcp-auth).
+An **Account API Key** authenticates your backend's calls to MewCP's management APIs. Your backend uses it to start OAuth flows for your audience, get hosted credential form URLs, and manage your audience members' credentials through the [MewCP Auth API](/mewcp-auth).
+
+It is not used for MCP connections. Your agents connect to a toolset with a [project API key](/mewcp/authentication/mewcp-key).
 
 ---
 
 ## Format
 
 ```
-mewcp_acct_<hex_token>
+mewcp_acct_<33 letters and digits>
 ```
 
-Example: `mewcp_acct_7df44e73e8cd42bbf4860ffc66520efb62d973615dc2c0f7fb5607fb82d75b53`
+Example: `mewcp_acct_8Hq2ZtL5wN9cXv3KpR7mYb4Df...`
 
 ---
 
@@ -21,8 +23,9 @@ Example: `mewcp_acct_7df44e73e8cd42bbf4860ffc66520efb62d973615dc2c0f7fb5607fb82d
 
 <Stepper>
 
-1. Go to **Dashboard -> Developer -> Account API Keys**
-1. Click **Generate Key**, give it a label, and copy the key
+1. In the [MewCP dashboard](https://mewcp.com/dashboard), switch to business mode
+1. Go to [Developer → Account API Keys](https://mewcp.com/dashboard/developer/account-api-keys)
+1. Click **Create Key**, give it a label, and copy the key
 
 </Stepper>
 
@@ -30,12 +33,12 @@ Example: `mewcp_acct_7df44e73e8cd42bbf4860ffc66520efb62d973615dc2c0f7fb5607fb82d
 
 ## How to use it
 
-Pass it as a Bearer token in the `Authorization` header. Every MewCP Auth API endpoint also requires an `x-mewcp-key` header: the API Key of the specific business-mode server you're acting on (see [API Key](/mewcp/authentication/mewcp-key)). The two are not interchangeable and both are required:
+Pass it as a Bearer token in the `Authorization` header. Every MewCP Auth API endpoint also needs an `x-mewcp-key` header: the API key of the business project you are acting on, from **Projects → your project → API Keys** (see [API Keys](/mewcp/authentication/mewcp-key)). The two are not interchangeable and both are required. A personal API key is refused here.
 
 ```bash
 curl https://gateway.mewcp.com/end-users \
-  -H "Authorization: Bearer mewcp_acct_YOUR_KEY" \
-  -H "x-mewcp-key: mcp_live_YOUR_SERVER_KEY"
+  -H "Authorization: Bearer mewcp_acct_YOUR_ACCOUNT_KEY" \
+  -H "x-mewcp-key: mewcp_proj_YOUR_PROJECT_KEY"
 ```
 
 TypeScript:
@@ -44,7 +47,7 @@ TypeScript:
 const res = await fetch("https://gateway.mewcp.com/end-users", {
   headers: {
     Authorization: `Bearer ${process.env.MEWCP_ACCOUNT_KEY}`,
-    "x-mewcp-key": process.env.MEWCP_SERVER_KEY,
+    "x-mewcp-key": process.env.MEWCP_API_KEY,
   },
 });
 ```
@@ -57,7 +60,7 @@ resp = httpx.get(
     "https://gateway.mewcp.com/end-users",
     headers={
         "Authorization": f"Bearer {MEWCP_ACCOUNT_KEY}",
-        "x-mewcp-key": MEWCP_SERVER_KEY,
+        "x-mewcp-key": MEWCP_API_KEY,
     },
 )
 ```
@@ -70,11 +73,11 @@ resp = httpx.get(
 | ------------------------------------ | ------------------------------------------------- |
 | Start OAuth flow for a user          | `POST /oauth/{provider}/start`                    |
 | Get hosted static credential form    | `POST /credentials/static/{providerSlug}/connect` |
-| List audience for a server           | `GET /end-users`                                  |
-| Get an audience member's credentials | `GET /end-users/{externalUserId}`                 |
-| Revoke a user's credential           | `DELETE /end-users/{externalUserId}`              |
+| List your project's audience         | `GET /end-users`                                  |
+| Get an audience member's credentials | `GET /end-users/{endUserId}`                      |
+| Revoke a user's credential           | `DELETE /end-users/{endUserId}`                   |
 
-Every action above is scoped to the single server identified by `x-mewcp-key`. There's no call that lists or manages audience across every server at once.
+Every action above is scoped to the one project identified by `x-mewcp-key`. There is no call that lists or manages your audience across every project at once.
 
 Full reference in the [MewCP Auth API](/mewcp-auth) docs.
 
@@ -84,4 +87,4 @@ Full reference in the [MewCP Auth API](/mewcp-auth) docs.
 
 - **Keep it server-side only.** Never expose Account API Keys in frontend code or mobile apps.
 - **One key per environment.** Use separate keys for production, staging, and local development.
-- **Revoke if compromised.** Go to **Developer -> Account API Keys** and click **Revoke**.
+- **Revoke if compromised.** Go to **Developer → Account API Keys** and click **Revoke**.

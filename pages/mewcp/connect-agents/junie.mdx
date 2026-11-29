@@ -1,0 +1,78 @@
+---
+title: How to Connect Junie to MewCP
+navigation_label: Junie
+description: Add MewCP to JetBrains' Junie CLI, sign in with your MewCP account, and reach every app you have connected.
+---
+
+Junie is JetBrains' coding agent. Junie CLI reads remote MCP servers from its `mcp.json` and signs in to them with OAuth from the `/mcp` screen. Add MewCP once, and Junie can use every app you have connected in MewCP: Gmail, Calendar, Slack, GitHub and the rest. There is no API key to paste.
+
+---
+
+## Before you start
+
+- **Junie CLI** installed
+- **A MewCP account** with **at least one app connected** under [Apps](https://mewcp.com/dashboard/apps)
+
+---
+
+## Set up MewCP
+
+<Stepper>
+
+1. **Open your config**
+
+   Edit `~/.junie/mcp/mcp.json`, or `.junie/mcp/mcp.json` in your project root.
+
+1. **Add the server**
+
+   Merge this into `mcpServers`, keeping your other servers:
+
+   ```json
+   {
+     "mcpServers": {
+       "mewcp": {
+         "url": "https://gateway.mewcp.com/personal/mcp"
+       }
+     }
+   }
+   ```
+
+1. **Sign in**
+
+   Run `/mcp` in Junie, select `mewcp` (**Authorization required**), choose **Authorize**, and approve access in the browser window:
+
+   ```
+   /mcp
+   ```
+
+</Stepper>
+
+This is the entire configuration. One entry reaches every app you have connected, and connecting another app later needs no change here.
+
+---
+
+## Check it works
+
+`/mcp` shows the server as **Active**. Then ask:
+
+```
+List the tools you can use from MewCP.
+```
+
+You will see four tools, not the tools of every app: `search`, `get_schema`, `manage_connections` and `call_tool`. That is expected. Junie uses them to find and run the right tool for whatever you ask. See [How MewCP works](/mewcp/getting-started#how-mewcp-works).
+
+---
+
+## Troubleshooting
+
+### `/mcp` shows Authorization required
+
+Junie has not signed in yet, or the sign-in has expired. Select `mewcp` in `/mcp` and choose **Authorize**. See [OAuth Sign-In](/mewcp/authentication/oauth-sign-in#troubleshooting) for errors on the sign-in page.
+
+### A `403` says your plan's billing period has ended
+
+Your MewCP plan needs renewing under [Billing](https://mewcp.com/dashboard/billing).
+
+---
+
+_Last updated on 29 November 2026._

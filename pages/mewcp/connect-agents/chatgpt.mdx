@@ -1,0 +1,74 @@
+---
+title: How to Connect ChatGPT to MewCP
+navigation_label: ChatGPT
+description: Add MewCP to ChatGPT as a custom MCP plugin, sign in with your MewCP account, and reach every app you have connected from a conversation.
+---
+
+ChatGPT is OpenAI's assistant. It can add custom MCP servers as plugins, which lets it call your tools from a conversation. Add MewCP once, and ChatGPT can use every app you have connected in MewCP: Gmail, Calendar, Slack, GitHub and the rest. It signs in with your MewCP account, so there is no API key to paste.
+
+---
+
+## Before you start
+
+- **ChatGPT**
+- **A MewCP account** with **at least one app connected** under [Apps](https://mewcp.com/dashboard/apps)
+
+---
+
+## Set up MewCP
+
+<Stepper>
+
+1. **Open Plugins**
+
+   In ChatGPT, open **Plugins** and choose **Add custom MCP**.
+
+1. **Add the server**
+
+   Name it `mewcp` and paste the server URL:
+
+   ```
+   https://gateway.mewcp.com/personal/mcp
+   ```
+
+1. **Connect and sign in**
+
+   Click **Connect**. A sign-in window opens: sign in to MewCP and click **Allow access**. No API key needed.
+
+</Stepper>
+
+This is the entire configuration. One plugin reaches every app you have connected, and connecting another app later needs no change here.
+
+---
+
+## Check it works
+
+Start a new chat and ask:
+
+```
+List the tools you can use from MewCP.
+```
+
+You will see four tools, not the tools of every app: `search`, `get_schema`, `manage_connections` and `call_tool`. That is expected. ChatGPT uses them to find and run the right tool for whatever you ask. See [How MewCP works](/mewcp/getting-started#how-mewcp-works).
+
+Then ask for something from an app you have connected:
+
+```
+What is on my calendar tomorrow?
+```
+
+---
+
+## Troubleshooting
+
+### The sign-in window does not open, or sign-in fails
+
+Click **Connect** on the MewCP plugin again to restart sign-in. See [OAuth Sign-In](/mewcp/authentication/oauth-sign-in#troubleshooting) for errors on the sign-in page.
+
+### A `403` says your plan's billing period has ended
+
+Your MewCP plan needs renewing under [Billing](https://mewcp.com/dashboard/billing).
+
+---
+
+_Last updated on 29 November 2026._

@@ -1,19 +1,18 @@
 ---
 title: Getting Started
-description: Go from a new MewCP account to calling your first MCP tool.
+description: Go from a new MewCP account to calling your first MCP tool, by signing in from Claude with no API key.
 ---
 
 ## What you will build
 
-By the end of this tutorial you will have Claude Desktop connected to MewCP, with your Google Calendar available as a tool, and you will have asked Claude a question it answers by calling that tool.
+By the end of this tutorial you will have Claude connected to MewCP, with your Google Calendar available as a tool, and you will have asked Claude a question it answers by calling that tool.
 
 **Time:** about 5 minutes.
 
 **What you need:**
 
-- A MewCP account ([sign up](https://mewcp.com))
-- Claude Desktop installed ([download](https://claude.ai/download))
-- Node.js 18 or newer (needed by the `mcp-remote` bridge Claude Desktop uses)
+- A MewCP account ([sign up](https://mewcp.com/signup))
+- Claude: the desktop app ([download](https://claude.ai/download)) or claude.ai
 
 ---
 
@@ -21,61 +20,28 @@ By the end of this tutorial you will have Claude Desktop connected to MewCP, wit
 
 1. **Connect an app**
    1. Log in to the [MewCP dashboard](https://mewcp.com/dashboard)
-   1. Go to **Servers** and pick **Google Calendar**
-   1. Click **Connect account** and sign in with Google
+   1. Go to [Apps](https://mewcp.com/dashboard/apps) and find **Google Calendar**
+   1. Click **Add** and sign in with Google
 
-   That is the only place credentials are handled. Your connection is encrypted and stored in a secure vault, and you never paste a token into your client.
+   That is the only place app credentials are handled. Your connection is encrypted and stored in a secure vault, and you never paste a token into your AI app.
 
    Connect as many apps as you like, now or later. Every one of them is reachable through the same setup below.
 
-1. **Get your API Key**
-   1. In the dashboard go to **API Keys**
-   1. Copy your **API Key**
+1. **Add MewCP to Claude**
+   1. In Claude, open **Settings → Connectors** and choose **Add custom connector**
+   1. Name it `mewcp` and paste this URL:
 
-   Your key looks like: `mcp_live_7df44e73e8cd42bb...`
+      ```
+      https://gateway.mewcp.com/personal/mcp
+      ```
 
-   Keep this key safe. It is how your client proves it is you.
+   1. Click **Connect**. A browser window opens: sign in to MewCP and click **Allow access**
 
-1. **Connect Claude Desktop**
-
-   In Claude Desktop, open **Settings → Developer** and click **Edit Config**. This opens the config file:
-
-   | Platform | Path                                                              |
-   | -------- | ----------------------------------------------------------------- |
-   | macOS    | `~/Library/Application Support/Claude/claude_desktop_config.json` |
-   | Windows  | `%APPDATA%\Claude\claude_desktop_config.json`                     |
-
-   Paste this into it, replacing `API_KEY` with the key you just copied:
-
-   ```json
-   {
-     "mcpServers": {
-       "mewcp": {
-         "command": "npx",
-         "args": [
-           "-y",
-           "mcp-remote@latest",
-           "https://gateway.mewcp.com/personal/mcp",
-           "--header",
-           "Authorization:${AUTH_HEADER}"
-         ],
-         "env": {
-           "AUTH_HEADER": "Bearer API_KEY"
-         }
-       }
-     }
-   }
-   ```
-
-   That is the whole config, and it does not change when you connect more apps.
-
-   Save the file, then quit Claude Desktop completely and open it again.
-
-   To confirm it connected, click **+** in the message box and go to **Connectors**: MewCP should be listed. If it is not, see [How to Connect Claude Desktop to MewCP](/mewcp/connect-agents/claude-desktop#troubleshooting).
+   There is no API key to copy. Claude signs in with your MewCP account, and the URL does not change when you connect more apps. See [OAuth Sign-In](/mewcp/authentication/oauth-sign-in) for what the sign-in screen shows.
 
 1. **Ask for something** 🚀
 
-   Open a new Claude Desktop chat and type:
+   Open a new chat and type:
 
    ```
    What is on my calendar tomorrow?
@@ -89,6 +55,8 @@ By the end of this tutorial you will have Claude Desktop connected to MewCP, wit
 
 </Stepper>
 
+Prefer a config file, or using another AI app? See [How to Connect Claude Desktop to MewCP](/mewcp/connect-agents/claude-desktop), or pick your app under [Connect AI Apps](/mewcp/connect-agents).
+
 ---
 
 ## How MewCP works
@@ -97,29 +65,35 @@ By the end of this tutorial you will have Claude Desktop connected to MewCP, wit
 
 Your **personal toolset** is the set of apps you have connected. It has a single endpoint, `https://gateway.mewcp.com/personal/mcp`. Connect another app in the dashboard and it is available straight away, with no config change and no restart.
 
-When your client connects, it does not see hundreds of tools. It sees four:
+When your AI app connects, it does not see hundreds of tools. It sees four:
 
-| Tool            | What it does                                     |
-| --------------- | ------------------------------------------------ |
-| `search`        | Find tools by keyword across every connected app |
-| `get_schema`    | Get the parameters for the tools it picked       |
-| `list_accounts` | List the accounts connected for one app          |
-| `call_tool`     | Run the tool                                     |
+| Tool                 | What it does                                                         |
+| -------------------- | -------------------------------------------------------------------- |
+| `search`             | Find tools by keyword across every connected app                     |
+| `get_schema`         | Get the parameters for the tools it picked                           |
+| `manage_connections` | See which apps and accounts are connected, and get links to connect more |
+| `call_tool`          | Run the tool                                                         |
 
 Your agent uses them in that order, which is why you can ask in plain language and still get the right call. Keeping the tool list small is what keeps the agent accurate as the number of connected apps grows.
 
-If you have connected two accounts for the same app, `list_accounts` shows both and the agent picks one by its alias.
+If you have connected two accounts for the same app, `manage_connections` lists both by alias and the agent picks the one you mean.
+
+### Connect apps from the chat
+
+You do not have to visit the dashboard for every app. Ask for something from an app you have not connected yet, and the agent uses `manage_connections` to hand you a link. Open it, sign in to MewCP, and connect the account. Then tell the agent you are done and it carries on.
+
+The same link flow covers adding a second account for an app and logging an account in again when its access has expired. A link works for 10 minutes and only for your MewCP account.
 
 ### Your credentials stay with MewCP
 
-Connected credentials are encrypted at rest in a secure vault. They are decrypted and injected into the upstream request only at the moment a tool is called, and never travel to your client, your agent, or the model. Your config holds one API Key and nothing else.
+Connected credentials are encrypted at rest in a secure vault. They are decrypted and injected into the upstream request only at the moment a tool is called, and never travel to your AI app, your agent, or the model. Your AI app holds only its MewCP sign-in, or an API key if you chose one.
 
-Expired access is refreshed for you. If an app is not connected yet, or access was revoked, the call comes back with a link to hand to the user instead of failing quietly.
+Expired access is refreshed for you. If an app is not connected yet, or access was revoked, the call says so and the agent can get you a link to fix it, instead of failing quietly.
 
 ---
 
 ## What's next
 
-- **Other clients**: Connect via [VS Code](/mewcp/connect-agents/vscode), [Cursor](/mewcp/connect-agents/cursor), [Claude Code](/mewcp/connect-agents/claude-code), [TypeScript](/mewcp/frameworks/typescript), [Python](/mewcp/frameworks/python), or [Codex](/mewcp/connect-agents/codex)
-- **AI agent frameworks**: Wire MewCP into [Google ADK](/mewcp/frameworks/google-adk), [LangChain](/mewcp/frameworks/langchain-python), [CrewAI](/mewcp/frameworks/crewai), and more
+- **Other AI apps**: Connect [Claude Code](/mewcp/connect-agents/claude-code), [ChatGPT](/mewcp/connect-agents/chatgpt), [Cursor](/mewcp/connect-agents/cursor), [VS Code](/mewcp/connect-agents/vscode), [Codex](/mewcp/connect-agents/codex) and [more](/mewcp/connect-agents)
+- **Your own code**: Connect from [Python](/mewcp/frameworks/python), [TypeScript](/mewcp/frameworks/typescript), or a framework such as [Google ADK](/mewcp/frameworks/google-adk), [LangChain](/mewcp/frameworks/langchain-python) or [CrewAI](/mewcp/frameworks/crewai), with an [API key](/mewcp/authentication/mewcp-key)
 - **B2B / multi-user apps**: Use the [MewCP Auth API](/mewcp-auth) to manage credentials for your audience

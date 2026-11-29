@@ -1,21 +1,36 @@
 ---
-title: API Key
-description: The key used to authenticate MCP client connections to the gateway.
+title: API Keys
+description: Keys that connect your code, SDK clients and project toolsets to the MewCP gateway, and where to create and revoke them.
 ---
 
-A **API Key** authenticates MCP client connections to the gateway. Every time Claude Desktop, VS Code, or your application makes a request through `gateway.mewcp.com`, it presents this key.
+An **API key** connects code to the MewCP gateway: SDK clients, agent frameworks, scripts and anything else that runs without a browser. It is sent with every request to your toolset's MCP URL.
 
-One key covers every app you have connected. You do not need a separate key per app, and you do not need to change the key when you connect a new one.
+AI apps you use yourself, such as Claude, ChatGPT, Cursor or Claude Code, do not need a key for your personal toolset. They [sign in with your MewCP account](/mewcp/authentication/oauth-sign-in) instead.
+
+One key covers every app in its toolset. You do not need a key per app, and you do not need a new key when you connect another app.
 
 ---
 
 ## Format
 
 ```
-mcp_live_<hex_token>
+mewcp_proj_<33 letters and digits>
 ```
 
-Example: `mcp_live_7df44e73e8cd42bbf4860ffc66520ef...`
+Example: `mewcp_proj_4fT9kQ2xLm7Vb8NcR1sYw3Hd...`
+
+---
+
+## Personal and project keys
+
+|                | Personal key                             | Project key                                  |
+| -------------- | ---------------------------------------- | -------------------------------------------- |
+| Reaches        | Your personal toolset                    | The toolsets of one business project         |
+| MCP URL        | `https://gateway.mewcp.com/personal/mcp` | `https://gateway.mewcp.com/<toolset-id>/mcp` |
+| Where to find  | **API Keys** in the dashboard            | **Projects → your project → API Keys**       |
+| Whose accounts | Yours                                    | The user named in `x-mewcp-enduser-id`       |
+
+Your account comes with one personal key, labelled **Personal**. A project's toolset URLs are listed on its **Toolset** page.
 
 ---
 
@@ -23,17 +38,19 @@ Example: `mcp_live_7df44e73e8cd42bbf4860ffc66520ef...`
 
 <Stepper>
 
-1. Log in to the [MewCP dashboard](https://mewcp.com/dashboard)
-1. Go to **API Keys**
-1. Copy your **API Key**
+1. Open the [MewCP dashboard](https://mewcp.com/dashboard)
+1. Go to [API Keys](https://mewcp.com/dashboard/api-keys) for a personal key, or to **Projects → your project → API Keys** for a project key
+1. Copy an existing key, or click **Create Key**, give it a label and copy the new key
 
 </Stepper>
+
+Create a key per agent or environment, each with its own label, so you can revoke one without touching the others.
 
 ---
 
 ## How to use it
 
-Pass it as a Bearer token in the `Authorization` header:
+Send it as a Bearer token in the `Authorization` header:
 
 ```
 Authorization: Bearer MEWCP_API_KEY
@@ -47,9 +64,9 @@ In client configs:
 }
 ```
 
-Clients that cannot set an `Authorization` header can send the key as `x-mewcp-key` instead.
+Clients that cannot set an `Authorization` header can send the key alone in an `x-mewcp-key` header instead.
 
-The key goes with your toolset endpoint:
+The key goes with the MCP URL of a toolset it can reach:
 
 ```
 https://gateway.mewcp.com/personal/mcp
@@ -59,14 +76,26 @@ https://gateway.mewcp.com/personal/mcp
 
 ## What it does and does not carry
 
-The API Key identifies **you**. It does not carry any app credential.
+The API key identifies **your toolset**. It does not carry any app credential.
 
-When a tool runs, MewCP looks up the account you connected for that app and injects it into the upstream request at that moment. Your connected app credentials never travel to your client, your agent, or the model. The only secret in your config is this key.
+When a tool runs, MewCP looks up the account connected for that app and injects it into the upstream request at that moment. Connected app credentials never travel to your client, your agent or the model. The only secret in your config is this key.
+
+---
+
+## Errors
+
+| Response | Message starts with                     | What to do                                                           |
+| -------- | --------------------------------------- | -------------------------------------------------------------------- |
+| `401`    | `Missing credentials.`                  | Send the key in the `Authorization` header                           |
+| `401`    | `Invalid API key.`                      | Check you copied the whole key, which starts with `mewcp_proj_`      |
+| `401`    | `This API key has been disabled.`       | The key was revoked. Create a new one                                |
+| `404`    | `No toolset "..." in this project.`     | The URL names a toolset the key's project does not have              |
+| `403`    | `Your plan's billing period has ended.` | Renew your plan under [Billing](https://mewcp.com/dashboard/billing) |
 
 ---
 
 ## Best practices
 
-- **Never put it in frontend code.** API Keys are for server-to-gateway connections only.
+- **Keep it on your server.** Never put an API key in browser or mobile app code.
 - **Use an environment variable.** Keep the key out of committed config files.
-- **Revoke if compromised.** Go to **API Keys** and click **Revoke**. The old key stops working immediately.
+- **Revoke if compromised.** On the **API Keys** page, click **Revoke** next to the key. It stops working on the next request.

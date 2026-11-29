@@ -30,7 +30,7 @@ async def main():
 
     tools = await toolset.get_tools()
     print("Available tools:", [t.name for t in tools])
-    # -> ["search", "get_schema", "list_accounts", "call_tool"]
+    # -> ["search", "get_schema", "manage_connections", "call_tool"]
 
     await toolset.close()
 
@@ -48,7 +48,7 @@ call_tool = next(t for t in tools if t.name == "call_tool")
 
 result = await call_tool.run_async(
     args={
-        "server_maskedId": "google-calendar",
+        "app_maskedId": "google-calendar",
         "tool_name": "list_events",
         "args": {
             "calendar_id": "primary",
@@ -93,12 +93,12 @@ agent = LlmAgent(
 
 ## B2B: per-user credential routing
 
-To route calls for different audience members, use a `header_provider` callable instead of static headers:
+To route calls for different audience members, connect to your project toolset's URL with the project's API key, and use a `header_provider` callable instead of static headers:
 
 ```python
 MCPToolset(
     connection_params=StreamableHTTPConnectionParams(
-        url="https://gateway.mewcp.com/personal/mcp",
+        url="https://gateway.mewcp.com/<toolset-id>/mcp",
     ),
     header_provider=lambda ctx: {
         "Authorization": f"Bearer {MEWCP_API_KEY}",
@@ -114,4 +114,4 @@ MCPToolset(
 | Value          | Where to get it       |
 | -------------- | --------------------- |
 | `API_KEY`      | Dashboard -> API Keys |
-| Connected apps | Dashboard -> Servers  |
+| Connected apps | Dashboard -> Apps     |

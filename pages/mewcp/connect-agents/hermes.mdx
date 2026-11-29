@@ -1,18 +1,17 @@
 ---
 title: How to Connect Hermes Agent to MewCP
 navigation_label: Hermes
-description: Add MewCP to Hermes Agent's config.yaml and reach every app you have connected from Nous Research's Hermes Agent.
+description: Add MewCP to Hermes Agent's config.yaml, sign in with your MewCP account, and reach every app you have connected from Nous Research's Hermes Agent.
 ---
 
-Add MewCP to Hermes Agent once, and Hermes can use every app you have connected in MewCP: Gmail, Calendar, Slack, GitHub and the rest. Hermes connects to MewCP directly over Streamable HTTP, so there is nothing to install.
+Add MewCP to Hermes Agent once, and Hermes can use every app you have connected in MewCP: Gmail, Calendar, Slack, GitHub and the rest. Hermes connects to MewCP directly over Streamable HTTP and signs in with your MewCP account, so there is nothing to install and no API key to paste.
 
 ---
 
 ## Before you start
 
 - **Hermes Agent** installed with MCP support. The standard install script includes it ([Hermes docs](https://hermes-agent.nousresearch.com/docs/))
-- **A API Key** from **Dashboard → API Keys**, see [API Key](/mewcp/authentication/mewcp-key)
-- **At least one app connected** in the dashboard under **Servers**
+- **A MewCP account** with **at least one app connected** under [Apps](https://mewcp.com/dashboard/apps)
 
 ---
 
@@ -20,35 +19,26 @@ Add MewCP to Hermes Agent once, and Hermes can use every app you have connected 
 
 <Stepper>
 
-1. **Store your key**
+1. **Open your config**
 
-   Add your key to `~/.hermes/.env`:
+   Edit `config.yaml` in your Hermes config directory, `~/.hermes`. If you use a named Hermes profile, edit that profile's config under `~/.hermes/profiles/<name>/` instead.
 
-   ```bash
-   MEWCP_API_KEY=API_KEY
-   ```
+1. **Add the server**
 
-   If you use a named Hermes profile, put it in that profile's `.env` instead, under `~/.hermes/profiles/<name>/`.
-
-1. **Add MewCP**
-
-   Open `~/.hermes/config.yaml` and add MewCP under the top-level `mcp_servers:` key:
+   Put this under the top-level `mcp_servers:` key:
 
    ```yaml
    mcp_servers:
      mewcp:
        url: "https://gateway.mewcp.com/personal/mcp"
-       headers:
-         Authorization: "Bearer ${MEWCP_API_KEY}"
+       auth: oauth
    ```
 
    Already have an `mcp_servers:` section? Add only the `mewcp:` entry under it, at the same indentation as your other servers.
 
-   Leave out `auth: oauth`. MewCP signs in with your key, not OAuth.
+1. **Reload**
 
-1. **Load it**
-
-   In a running Hermes session, type `/reload-mcp`. Or start a new session.
+   Run `/reload-mcp` in Hermes, or start a fresh session. Sign in to MewCP and click **Allow access** when the browser window opens.
 
 </Stepper>
 
@@ -66,7 +56,7 @@ hermes mcp test mewcp
 
 It connects, lists the tools it found, and exits with `0` on success, `1` if the connection failed, or `3` if `mewcp` is not in your config.
 
-You will see four tools, not the tools of every app. Hermes names them `mcp__mewcp__search`, `mcp__mewcp__get_schema`, `mcp__mewcp__list_accounts` and `mcp__mewcp__call_tool`. That is expected. Hermes uses them to find and run the right tool for whatever you ask. See [How MewCP works](/mewcp/getting-started#how-mewcp-works).
+You will see four tools, not the tools of every app. Hermes names them `mcp__mewcp__search`, `mcp__mewcp__get_schema`, `mcp__mewcp__manage_connections` and `mcp__mewcp__call_tool`. That is expected. Hermes uses them to find and run the right tool for whatever you ask. See [How MewCP works](/mewcp/getting-started#how-mewcp-works).
 
 Then ask Hermes for something from an app you have connected:
 
@@ -76,26 +66,51 @@ What is on my calendar tomorrow?
 
 ---
 
+## Use an API key instead
+
+For a machine with no browser, send an [API key](/mewcp/authentication/mewcp-key) from **Dashboard → API Keys** instead of signing in.
+
+Add the key to `~/.hermes/.env`, or to your profile's `.env`:
+
+```bash
+MEWCP_API_KEY=API_KEY
+```
+
+Then use this entry, without `auth: oauth`:
+
+```yaml
+mcp_servers:
+  mewcp:
+    url: "https://gateway.mewcp.com/personal/mcp"
+    headers:
+      Authorization: "Bearer ${MEWCP_API_KEY}"
+```
+
+Run `/reload-mcp` after every change, including changes to the key in `.env`.
+
+---
+
 ## Troubleshooting
-
-### `${MEWCP_API_KEY} in url/headers is not set`
-
-Hermes refuses to connect when a variable in the URL or headers has no value, rather than sending the literal text. Check `MEWCP_API_KEY` is in the `.env` of the profile you are running, then run `/reload-mcp`.
 
 ### `hermes mcp test` exits with `1`
 
-The connection failed. Usually MewCP rejected the key.
+The connection failed.
 
-- Check the header reads `Bearer ${MEWCP_API_KEY}`, with the space after `Bearer`, and that `MEWCP_API_KEY` holds the whole key, which starts with `mcp_live_`.
-- A `403` that says the billing period is not active means your MewCP plan needs renewing in the dashboard.
+- With sign-in, Hermes has not signed in yet or the sign-in has expired. Run `/reload-mcp` and sign in again. See [OAuth Sign-In](/mewcp/authentication/oauth-sign-in#troubleshooting) for errors on the sign-in page.
+- With an API key, check the header reads `Bearer ${MEWCP_API_KEY}`, with the space after `Bearer`, and that `MEWCP_API_KEY` holds the whole key, which starts with `mewcp_proj_`.
+- A `403` that says your plan's billing period has ended means your MewCP plan needs renewing under [Billing](https://mewcp.com/dashboard/billing).
 
 ### `hermes mcp test` exits with `3`
 
 Hermes found no server named `mewcp`. Check the entry sits under the top-level `mcp_servers:` key in `~/.hermes/config.yaml`, with YAML indentation of spaces, not tabs.
 
+### `${MEWCP_API_KEY} in url/headers is not set`
+
+With an API key, Hermes refuses to connect when a variable in the URL or headers has no value, rather than sending the literal text. Check `MEWCP_API_KEY` is in the `.env` of the profile you are running, then run `/reload-mcp`.
+
 ### Changes to `config.yaml` do nothing
 
-Hermes reads MCP servers when a session starts. Run `/reload-mcp` after every change, including changes to the key in `.env`.
+Hermes reads MCP servers when a session starts. Run `/reload-mcp` after every change.
 
 ### A call returns `outcome_uncertain` after Hermes sat idle
 
@@ -103,4 +118,4 @@ If the connection to MewCP expired while Hermes was idle, Hermes does not retry 
 
 ---
 
-_Last checked against Hermes Agent's documentation on 13 October 2026._
+_Last updated on 29 November 2026._

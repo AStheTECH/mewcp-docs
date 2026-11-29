@@ -41,7 +41,7 @@ console.log(
   "Available tools:",
   tools.tools.map((t) => t.name),
 );
-// -> ["search", "get_schema", "list_accounts", "call_tool"]
+// -> ["search", "get_schema", "manage_connections", "call_tool"]
 ```
 
 Every app you have connected is reachable through this one endpoint. You get four tools rather than the tools of each app, and you use them to reach the rest.
@@ -55,14 +55,14 @@ const found = await client.callTool({
   name: "search",
   arguments: { query: "calendar events" },
 });
-// each hit carries the server_maskedId and tool_name you need next
+// each hit carries the app_maskedId and tool_name you need next
 ```
 
 ```typescript
 const schema = await client.callTool({
   name: "get_schema",
   arguments: {
-    tools: [{ server_maskedId: "google-calendar", tool_name: "list_events" }],
+    tools: [{ app_maskedId: "google-calendar", tool_name: "list_events" }],
   },
 });
 ```
@@ -75,7 +75,7 @@ const schema = await client.callTool({
 const result = await client.callTool({
   name: "call_tool",
   arguments: {
-    server_maskedId: "google-calendar",
+    app_maskedId: "google-calendar",
     tool_name: "list_events",
     args: {
       calendar_id: "primary",
@@ -96,15 +96,16 @@ If your code already knows which tool it wants, call `call_tool` directly. `sear
 When you have connected more than one account for the same app, list them and pass the one you want as `alias`:
 
 ```typescript
-const accounts = await client.callTool({
-  name: "list_accounts",
-  arguments: { provider: "google-gmail" },
+const connections = await client.callTool({
+  name: "manage_connections",
+  arguments: { requests: [{ app_maskedId: "google-gmail" }] },
 });
+// each result lists the app's accounts by alias
 
 const result = await client.callTool({
   name: "call_tool",
   arguments: {
-    server_maskedId: "google-gmail",
+    app_maskedId: "google-gmail",
     tool_name: "list_messages",
     args: { max_results: 10 },
     alias: "work",
@@ -118,7 +119,7 @@ With a single connected account you can leave `alias` out.
 
 ## B2B: audience member credential routing
 
-If you are managing audience member credentials via the [MewCP Auth API](/mewcp-auth), identify the end user with a header and MewCP resolves their stored credential automatically:
+If you are managing audience member credentials via the [MewCP Auth API](/mewcp-auth), point `GATEWAY_URL` at your project toolset's URL, use the project's API key, and identify the end user with a header. MewCP resolves their stored credential automatically:
 
 ```typescript
 const transport = new StreamableHTTPClientTransport(new URL(GATEWAY_URL), {
@@ -138,4 +139,4 @@ const transport = new StreamableHTTPClientTransport(new URL(GATEWAY_URL), {
 | Value          | Where to get it       |
 | -------------- | --------------------- |
 | `API_KEY`      | Dashboard -> API Keys |
-| Connected apps | Dashboard -> Servers  |
+| Connected apps | Dashboard -> Apps     |

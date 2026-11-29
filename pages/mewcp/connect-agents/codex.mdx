@@ -1,56 +1,70 @@
 ---
 title: How to Connect Codex to MewCP
 navigation_label: Codex
-description: Add MewCP to OpenAI Codex's config.toml and reach every app you have connected from the Codex CLI, IDE extension and ChatGPT desktop app.
+description: Add MewCP to OpenAI Codex, sign in with your MewCP account, and reach every app you have connected from the Codex CLI, IDE extension and ChatGPT desktop app.
 ---
 
-Add MewCP to Codex once, and Codex can use every app you have connected in MewCP: Gmail, Calendar, Slack, GitHub and the rest. Codex connects to MewCP directly over HTTP, so there is nothing to install.
+Add MewCP to Codex once, and Codex can use every app you have connected in MewCP: Gmail, Calendar, Slack, GitHub and the rest. Codex connects to MewCP directly over HTTP and signs in with your MewCP account, so there is nothing to install and no API key to paste.
 
-The Codex CLI, the Codex IDE extension and the ChatGPT desktop app share one config file, so setting it up once covers all three.
+The Codex CLI, the Codex IDE extension and the ChatGPT desktop app share one config file, `~/.codex/config.toml`, so setting it up once covers all three.
 
 ---
 
 ## Before you start
 
 - **Codex** installed. For the CLI, check with `codex --version`, or see the [Codex docs](https://developers.openai.com/codex)
-- **A API Key** from **Dashboard → API Keys**, see [API Key](/mewcp/authentication/mewcp-key)
-- **At least one app connected** in the dashboard under **Servers**
+- **A MewCP account** with **at least one app connected** under [Apps](https://mewcp.com/dashboard/apps)
 
 ---
 
-## Set up MewCP
+## Option A: Command
 
-Codex reads MCP servers from `~/.codex/config.toml`. The file is TOML, not JSON or YAML, and each server is a `[mcp_servers.<name>]` table. Create the file if it does not exist.
+<Stepper>
 
-Choose how Codex gets your key:
+1. **Add the server**
 
-### Key in an environment variable (recommended)
+   ```bash
+   codex mcp add mewcp --url https://gateway.mewcp.com/personal/mcp
+   ```
 
-Add this to `~/.codex/config.toml`:
+1. **Sign in**
 
-```toml
-[mcp_servers.mewcp]
-url = "https://gateway.mewcp.com/personal/mcp"
-bearer_token_env_var = "MEWCP_API_KEY"
-```
+   Run this and approve access in the browser window:
 
-Then set the variable in your shell profile (`~/.zshrc` or `~/.bashrc`) and open a new terminal:
+   ```bash
+   codex mcp login mewcp
+   ```
 
-```bash
-export MEWCP_API_KEY="API_KEY"
-```
+   Sign in to MewCP and click **Allow access**.
 
-Codex sends `Authorization: Bearer <your key>` for you, so set the variable to the key alone.
+</Stepper>
 
-### Key in the file
+---
 
-If you start Codex from somewhere that does not load your shell profile, such as the ChatGPT desktop app, put the header in the file instead:
+## Option B: MCP config
 
-```toml
-[mcp_servers.mewcp]
-url = "https://gateway.mewcp.com/personal/mcp"
-http_headers = { "Authorization" = "Bearer API_KEY" }
-```
+<Stepper>
+
+1. **Open your config**
+
+   Edit `~/.codex/config.toml`. Create it if it does not exist. The file is TOML, not JSON or YAML, and each server is a `[mcp_servers.<name>]` table.
+
+1. **Add the server**
+
+   ```toml
+   [mcp_servers.mewcp]
+   url = "https://gateway.mewcp.com/personal/mcp"
+   ```
+
+1. **Sign in**
+
+   Run this and approve access in the browser window:
+
+   ```bash
+   codex mcp login mewcp
+   ```
+
+</Stepper>
 
 This is the entire configuration either way. One entry reaches every app you have connected, and connecting another app later needs no change here.
 
@@ -72,12 +86,34 @@ codex mcp list
 
 `mewcp` should be listed. Inside the `codex` terminal UI, type `/mcp` to see your active servers.
 
-You will see four tools, not the tools of every app: `search`, `get_schema`, `list_accounts` and `call_tool`. That is expected. Codex uses them to find and run the right tool for whatever you ask. See [How MewCP works](/mewcp/getting-started#how-mewcp-works).
+You will see four tools, not the tools of every app: `search`, `get_schema`, `manage_connections` and `call_tool`. That is expected. Codex uses them to find and run the right tool for whatever you ask. See [How MewCP works](/mewcp/getting-started#how-mewcp-works).
 
 Then ask for something from an app you have connected:
 
 ```bash
 codex "What is on my calendar tomorrow?"
+```
+
+---
+
+## Use an API key instead
+
+For a machine with no browser, send an [API key](/mewcp/authentication/mewcp-key) from **Dashboard → API Keys** instead of signing in. Read it from an environment variable:
+
+```toml
+[mcp_servers.mewcp]
+url = "https://gateway.mewcp.com/personal/mcp"
+bearer_token_env_var = "MEWCP_API_KEY"
+```
+
+Then set `export MEWCP_API_KEY="API_KEY"` in your shell profile (`~/.zshrc` or `~/.bashrc`) and open a new terminal. Codex sends `Authorization: Bearer <your key>` for you, so set the variable to the key alone.
+
+If you start Codex from somewhere that does not load your shell profile, such as the ChatGPT desktop app, put the header in the file instead:
+
+```toml
+[mcp_servers.mewcp]
+url = "https://gateway.mewcp.com/personal/mcp"
+http_headers = { "Authorization" = "Bearer API_KEY" }
 ```
 
 ---
@@ -91,12 +127,11 @@ codex "What is on my calendar tomorrow?"
 
 ### MewCP returns `401`
 
-Codex connects without a key when it cannot find one, so a missing key shows up as a `401` from MewCP.
+- With sign-in, Codex has not signed in yet or the sign-in has expired. Run `codex mcp login mewcp` again. See [OAuth Sign-In](/mewcp/authentication/oauth-sign-in#troubleshooting) for errors on the sign-in page.
+- With `bearer_token_env_var`, check `MEWCP_API_KEY` is set where you start Codex. The variable holds the key alone, without `Bearer`.
+- With `http_headers`, check the value reads `Bearer ` followed by the whole key, which starts with `mewcp_proj_`.
 
-- With `bearer_token_env_var`, check `MEWCP_API_KEY` is set where you start Codex: `echo $MEWCP_API_KEY`. The variable holds the key alone, without `Bearer`.
-- With `http_headers`, check the value reads `Bearer ` followed by the whole key, which starts with `mcp_live_`.
-
-A `403` that says the billing period is not active means your MewCP plan needs renewing in the dashboard.
+A `403` that says your plan's billing period has ended means your MewCP plan needs renewing under [Billing](https://mewcp.com/dashboard/billing).
 
 ### MewCP times out at startup or during a tool call
 
@@ -105,11 +140,10 @@ Codex waits 10 seconds for a server to start and 60 seconds for a tool to finish
 ```toml
 [mcp_servers.mewcp]
 url = "https://gateway.mewcp.com/personal/mcp"
-bearer_token_env_var = "MEWCP_API_KEY"
 startup_timeout_sec = 30
 tool_timeout_sec = 120
 ```
 
 ---
 
-_Last checked against Codex's documentation on 13 October 2026._
+_Last updated on 29 November 2026._

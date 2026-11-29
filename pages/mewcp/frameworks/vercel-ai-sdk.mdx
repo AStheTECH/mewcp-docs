@@ -100,7 +100,7 @@ export async function answerFor(userId: string, prompt: string) {
 }
 ```
 
-Use the same ID you pass as `externalUserId` when the user connects their accounts through the [MewCP Auth API](/mewcp-auth). If they have not connected the app a tool needs, the tool result carries a link for them to connect it, and the model can pass it on.
+Use the same ID you pass as `endUserId` when the user connects their accounts through the [MewCP Auth API](/mewcp-auth). If they have not connected the app a tool needs, the tool result says so, so your app can send them through that connect flow and retry.
 
 Run this on your server, for example in a route handler. The key must never reach the browser.
 
@@ -113,7 +113,7 @@ List the tools before handing them to the model:
 ```ts
 const tools = await mcp.tools();
 console.log(Object.keys(tools));
-// [ 'search', 'get_schema', 'list_accounts', 'call_tool' ]
+// [ 'search', 'get_schema', 'manage_connections', 'call_tool' ]
 ```
 
 Four tools, not the tools of every app, is expected. See [What your agent sees](/mewcp/frameworks#what-your-agent-sees).
@@ -140,7 +140,7 @@ MewCP rejected the key.
 
 - Check `MEWCP_API_KEY` is set where the code runs, and the header reads `Bearer ` followed by the whole key.
 - Check the key matches the toolset in `MEWCP_MCP_URL`: your API Key for the personal toolset, the project's key for a project toolset.
-- A `403` that says the billing period is not active means your MewCP plan needs renewing in the dashboard.
+- A `403` that says your plan's billing period has ended means your MewCP plan needs renewing under [Billing](https://mewcp.com/dashboard/billing).
 
 ### Calls run against the wrong user's accounts
 

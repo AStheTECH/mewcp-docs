@@ -1,0 +1,76 @@
+---
+title: How to Connect Grok to MewCP
+navigation_label: Grok
+description: Add MewCP to Grok on grok.com as a custom connector, sign in with your MewCP account, and reach every app you have connected from a conversation.
+---
+
+Grok is xAI's assistant on grok.com. It can add any remote MCP server as a custom connector and use its tools in a conversation. Add MewCP once, and Grok can use every app you have connected in MewCP: Gmail, Calendar, Slack, GitHub and the rest. It signs in with your MewCP account, so there is no API key to paste.
+
+---
+
+## Before you start
+
+- **A Grok account** on [grok.com](https://grok.com/connectors)
+- **A MewCP account** with **at least one app connected** under [Apps](https://mewcp.com/dashboard/apps)
+
+---
+
+## Set up MewCP
+
+<Stepper>
+
+1. **Open Connectors**
+
+   Go to [grok.com/connectors](https://grok.com/connectors), click **New Connector**, then choose **Custom**.
+
+   On Grok Business or Enterprise, a team admin has to add the connector first.
+
+1. **Add the server**
+
+   Paste the server URL:
+
+   ```
+   https://gateway.mewcp.com/personal/mcp
+   ```
+
+1. **Connect and sign in**
+
+   A sign-in window opens: sign in to MewCP and click **Allow access**. No API key needed.
+
+</Stepper>
+
+This is the entire configuration. One connector reaches every app you have connected, and connecting another app later needs no change here.
+
+---
+
+## Check it works
+
+Start a new chat and ask:
+
+```
+List the tools you can use from MewCP.
+```
+
+You will see four tools, not the tools of every app: `search`, `get_schema`, `manage_connections` and `call_tool`. That is expected. Grok uses them to find and run the right tool for whatever you ask. See [How MewCP works](/mewcp/getting-started#how-mewcp-works).
+
+Then ask for something from an app you have connected:
+
+```
+What is on my calendar tomorrow?
+```
+
+---
+
+## Troubleshooting
+
+### The sign-in window does not open, or sign-in fails
+
+Open the MewCP connector on [grok.com/connectors](https://grok.com/connectors) and connect it again. See [OAuth Sign-In](/mewcp/authentication/oauth-sign-in#troubleshooting) for errors on the sign-in page.
+
+### A `403` says your plan's billing period has ended
+
+Your MewCP plan needs renewing under [Billing](https://mewcp.com/dashboard/billing).
+
+---
+
+_Last updated on 29 November 2026._

@@ -30,7 +30,7 @@ async def main():
 
         tools = await client.list_tools()
         print("Available tools:", [t.name for t in tools])
-        # -> ["search", "get_schema", "list_accounts", "call_tool"]
+        # -> ["search", "get_schema", "manage_connections", "call_tool"]
 
 asyncio.run(main())
 ```
@@ -43,11 +43,11 @@ Every app you have connected is reachable through this one endpoint. You get fou
 
 ```python
 found = await client.call_tool("search", {"query": "calendar events"})
-# each hit carries the server_maskedId and tool_name you need next
+# each hit carries the app_maskedId and tool_name you need next
 
 schema = await client.call_tool(
     "get_schema",
-    {"tools": [{"server_maskedId": "google-calendar", "tool_name": "list_events"}]},
+    {"tools": [{"app_maskedId": "google-calendar", "tool_name": "list_events"}]},
 )
 ```
 
@@ -59,7 +59,7 @@ schema = await client.call_tool(
 result = await client.call_tool(
     "call_tool",
     {
-        "server_maskedId": "google-calendar",
+        "app_maskedId": "google-calendar",
         "tool_name": "list_events",
         "args": {
             "calendar_id": "primary",
@@ -80,12 +80,16 @@ If your code already knows which tool it wants, call `call_tool` directly. `sear
 When you have connected more than one account for the same app, list them and pass the one you want as `alias`:
 
 ```python
-accounts = await client.call_tool("list_accounts", {"provider": "google-gmail"})
+connections = await client.call_tool(
+    "manage_connections",
+    {"requests": [{"app_maskedId": "google-gmail"}]},
+)
+# each result lists the app's accounts by alias
 
 result = await client.call_tool(
     "call_tool",
     {
-        "server_maskedId": "google-gmail",
+        "app_maskedId": "google-gmail",
         "tool_name": "list_messages",
         "args": {"max_results": 10},
         "alias": "work",
@@ -99,7 +103,7 @@ With a single connected account you can leave `alias` out.
 
 ## B2B: audience member credential routing
 
-If you are managing audience member credentials via the [MewCP Auth API](/mewcp-auth), identify the end user with a header and MewCP resolves their stored credential automatically:
+If you are managing audience member credentials via the [MewCP Auth API](/mewcp-auth), point `GATEWAY_URL` at your project toolset's URL, use the project's API key, and identify the end user with a header. MewCP resolves their stored credential automatically:
 
 ```python
 headers = {
@@ -115,4 +119,4 @@ headers = {
 | Value          | Where to get it       |
 | -------------- | --------------------- |
 | `API_KEY`      | Dashboard -> API Keys |
-| Connected apps | Dashboard -> Servers  |
+| Connected apps | Dashboard -> Apps     |

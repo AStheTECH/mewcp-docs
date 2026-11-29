@@ -1,10 +1,10 @@
 ---
 title: How to Connect Claude Code to MewCP
 navigation_label: Claude Code
-description: Add MewCP to Claude Code with one command and reach every app you have connected, in every project or shared with your team.
+description: Add MewCP to Claude Code with one command, sign in with your MewCP account, and reach every app you have connected, in every project or shared with your team.
 ---
 
-Add MewCP to Claude Code once, and Claude can use every app you have connected in MewCP: Gmail, Calendar, Slack, GitHub and the rest. Claude Code connects to MewCP directly over HTTP, so there is nothing to install.
+Add MewCP to Claude Code once, and Claude can use every app you have connected in MewCP: Gmail, Calendar, Slack, GitHub and the rest. Claude Code connects to MewCP directly over HTTP and signs in with your MewCP account, so there is nothing to install and no API key to paste.
 
 There are two ways to set it up:
 
@@ -18,23 +18,35 @@ There are two ways to set it up:
 ## Before you start
 
 - **Claude Code** installed. Check with `claude --version`, or see [Claude Code setup](https://code.claude.com/docs/en/setup)
-- **A API Key** from **Dashboard → API Keys**, see [API Key](/mewcp/authentication/mewcp-key)
-- **At least one app connected** in the dashboard under **Servers**
+- **A MewCP account** with **at least one app connected** under [Apps](https://mewcp.com/dashboard/apps)
 
 ---
 
 ## Option A: One command
 
-Run this in your terminal, replacing `API_KEY` with your key:
+<Stepper>
 
-```bash
-claude mcp add --transport http --scope user mewcp https://gateway.mewcp.com/personal/mcp \
-  --header "Authorization: Bearer API_KEY"
-```
+1. **Add the server**
 
-Claude Code prints an `Added ...` line when it has saved the server.
+   Run this in your terminal:
 
-Keep `--scope user`. Without it, Claude Code uses its default **local** scope and MewCP loads only in the folder you ran the command from.
+   ```bash
+   claude mcp add --transport http --scope user mewcp https://gateway.mewcp.com/personal/mcp
+   ```
+
+   Keep `--scope user`. Without it, Claude Code uses its default **local** scope and MewCP loads only in the folder you ran the command from.
+
+1. **Sign in**
+
+   Start Claude Code and run:
+
+   ```
+   /mcp
+   ```
+
+   Pick `mewcp` and choose **Authenticate**. Sign in to MewCP in the browser window and click **Allow access**.
+
+</Stepper>
 
 This is the entire configuration. One entry reaches every app you have connected, and connecting another app later needs no change here.
 
@@ -42,43 +54,34 @@ This is the entire configuration. One entry reaches every app you have connected
 
 ## Option B: `.mcp.json` in a project
 
-Use this to share MewCP with everyone who works in a repository. Each person still uses their own key, so each of them reaches their own apps.
+Use this to share MewCP with everyone who works in a repository. Each person signs in with their own MewCP account, so each of them reaches their own apps.
 
 <Stepper>
 
 1. **Add the file**
 
-   Create `.mcp.json` in the project root, or add the `mewcp` entry to the one you have:
+   Create `.mcp.json` in the project root, or add the `mewcp` entry to the one you have. For all your projects instead, put the entry in `~/.claude.json`.
 
    ```json
    {
      "mcpServers": {
        "mewcp": {
          "type": "http",
-         "url": "https://gateway.mewcp.com/personal/mcp",
-         "headers": {
-           "Authorization": "Bearer ${MEWCP_API_KEY}"
-         }
+         "url": "https://gateway.mewcp.com/personal/mcp"
        }
      }
    }
    ```
 
-   Keep `"type": "http"`. Claude Code reads an entry without a `type` as a local command and skips it.
-
-   `${MEWCP_API_KEY}` is read from each person's environment, so the key never goes into version control. You can commit this file.
-
-1. **Set your key**
-
-   Add your key to your shell profile (`~/.zshrc` or `~/.bashrc`), then open a new terminal:
-
-   ```bash
-   export MEWCP_API_KEY="API_KEY"
-   ```
+   Keep `"type": "http"`. Claude Code reads an entry without a `type` as a local command and skips it. The file holds no secret, so you can commit it.
 
 1. **Approve the server**
 
    Run `claude` in the project. Claude Code asks before it uses a server from a project's `.mcp.json` for the first time. Approve `mewcp`.
+
+1. **Sign in**
+
+   Run `/mcp`, pick `mewcp` and choose **Authenticate**.
 
 </Stepper>
 
@@ -92,9 +95,9 @@ Run:
 claude mcp list
 ```
 
-`mewcp` should show `✔ Connected`. Inside a Claude Code session, `/mcp` shows the same status and lets you see MewCP's tools.
+`mewcp` should show as connected. Inside a Claude Code session, `/mcp` shows the same status and lets you see MewCP's tools.
 
-You will see four tools, not the tools of every app: `search`, `get_schema`, `list_accounts` and `call_tool`. That is expected. Claude uses them to find and run the right tool for whatever you ask. See [How MewCP works](/mewcp/getting-started#how-mewcp-works).
+You will see four tools, not the tools of every app: `search`, `get_schema`, `manage_connections` and `call_tool`. That is expected. Claude uses them to find and run the right tool for whatever you ask. See [How MewCP works](/mewcp/getting-started#how-mewcp-works).
 
 Then ask for something from an app you have connected:
 
@@ -110,6 +113,37 @@ Check my work Gmail for anything from the design team.
 
 ---
 
+## Use an API key instead
+
+For a machine with no browser, such as a CI runner or a remote server, send an [API key](/mewcp/authentication/mewcp-key) from **Dashboard → API Keys** instead of signing in. Replace `API_KEY` with your key:
+
+```bash
+claude mcp add --transport http --scope user mewcp https://gateway.mewcp.com/personal/mcp \
+  --header "Authorization: Bearer API_KEY"
+```
+
+In a shared `.mcp.json`, read the key from each person's environment so it never goes into version control:
+
+```json
+{
+  "mcpServers": {
+    "mewcp": {
+      "type": "http",
+      "url": "https://gateway.mewcp.com/personal/mcp",
+      "headers": {
+        "Authorization": "Bearer ${MEWCP_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+Then set `export MEWCP_API_KEY="API_KEY"` in your shell profile (`~/.zshrc` or `~/.bashrc`) and open a new terminal.
+
+Use a variable with a name of your own, such as `MEWCP_API_KEY`. Claude Code never puts some credential variables into a remote server's headers, such as `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` and `NPM_TOKEN`: they read as empty, so MewCP receives `Bearer` with no key.
+
+---
+
 ## Troubleshooting
 
 ### MewCP works in one project but not in others
@@ -118,23 +152,20 @@ It was added with the default local scope, which belongs to the folder you ran t
 
 ```bash
 claude mcp remove mewcp --scope local
-claude mcp add --transport http --scope user mewcp https://gateway.mewcp.com/personal/mcp \
-  --header "Authorization: Bearer API_KEY"
+claude mcp add --transport http --scope user mewcp https://gateway.mewcp.com/personal/mcp
 ```
+
+### MewCP needs authentication
+
+Claude Code has not signed in yet, or the sign-in has expired. Run `/mcp`, pick `mewcp` and choose **Authenticate**. See [OAuth Sign-In](/mewcp/authentication/oauth-sign-in#troubleshooting) for errors on the sign-in page.
 
 ### `claude mcp list` shows `✘ Failed to connect`
 
-Usually MewCP rejected the key.
+- With sign-in, authenticate again from `/mcp`.
+- With an API key, check the header reads `Authorization: Bearer ` followed by the whole key, which starts with `mewcp_proj_`. With `.mcp.json`, check `MEWCP_API_KEY` is set in the terminal you start Claude from.
+- A `403` that says your plan's billing period has ended means your MewCP plan needs renewing under [Billing](https://mewcp.com/dashboard/billing).
 
-- Check the header reads `Authorization: Bearer ` followed by the whole key, which starts with `mcp_live_`.
-- With `.mcp.json`, check `MEWCP_API_KEY` is set in the terminal you start Claude from: `echo $MEWCP_API_KEY`. If it is not set, Claude Code sends the literal text `${MEWCP_API_KEY}` and `claude mcp list` warns about a missing variable.
-- A `403` that says the billing period is not active means your MewCP plan needs renewing in the dashboard.
-
-Claude Code does not retry an authentication error on its own. After fixing the key, start a new session, or open `/mcp` and reconnect `mewcp`.
-
-### The key is set but MewCP still gets no key
-
-Claude Code never puts some credential variables into a remote server's headers, such as `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` and `NPM_TOKEN`. They read as empty, so MewCP receives `Bearer` with no key. Use a variable with a name of your own, such as `MEWCP_API_KEY`, as in the example above.
+Claude Code does not retry an authentication error on its own. After fixing it, start a new session, or open `/mcp` and reconnect `mewcp`.
 
 ### `has a "url" but no "type"`
 
@@ -146,4 +177,4 @@ The server comes from a project's `.mcp.json` and you have not approved it yet. 
 
 ---
 
-_Last checked against Claude Code's documentation on 13 October 2026._
+_Last updated on 29 November 2026._

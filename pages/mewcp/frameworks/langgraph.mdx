@@ -106,7 +106,7 @@ async def tools_for(user_id: str):
 
 Build the graph from `tools_for(user_id)` for each user, as in [Connect](#connect). On a LangGraph server, do it in your graph factory, where the run's authenticated user is available as `runtime.user.identity`.
 
-Use the same ID you pass as `externalUserId` when the user connects their accounts through the [MewCP Auth API](/mewcp-auth). If they have not connected the app a tool needs, the tool result carries a link for them to connect it, and the model can pass it on.
+Use the same ID you pass as `endUserId` when the user connects their accounts through the [MewCP Auth API](/mewcp-auth). If they have not connected the app a tool needs, the tool result says so, so your app can send them through that connect flow and retry.
 
 ---
 
@@ -117,7 +117,7 @@ for tool in tools:
     print(tool.name)
 ```
 
-You should see four tools: `search`, `get_schema`, `list_accounts` and `call_tool`. That is expected. See [What your agent sees](/mewcp/frameworks#what-your-agent-sees).
+You should see four tools: `search`, `get_schema`, `manage_connections` and `call_tool`. That is expected. See [What your agent sees](/mewcp/frameworks#what-your-agent-sees).
 
 ---
 
@@ -144,7 +144,7 @@ MewCP rejected the key.
 
 - Check `MEWCP_API_KEY` is set where the code runs and holds the whole key.
 - Check the key matches the toolset in `MEWCP_MCP_URL`: your API Key for the personal toolset, the project's key for a project toolset.
-- A `403` that says the billing period is not active means your MewCP plan needs renewing in the dashboard.
+- A `403` that says your plan's billing period has ended means your MewCP plan needs renewing under [Billing](https://mewcp.com/dashboard/billing).
 
 ### A long task stops with `GraphRecursionError`
 

@@ -32,8 +32,9 @@ const quickLinks = [
   {
     icon: KeyRoundIcon,
     title: "Authentication",
-    description: "API Keys, account API keys, OAuth, and static credentials.",
-    to: "/mewcp/authentication/mewcp-key",
+    description:
+      "OAuth sign-in, API keys, account API keys, and static credentials.",
+    to: "/mewcp/authentication/oauth-sign-in",
   },
   {
     icon: LibraryIcon,
@@ -135,7 +136,7 @@ const CALLS = [
 ];
 
 const callBody = (call: (typeof CALLS)[number]): string =>
-  `        "server_maskedId": "${call.server}",\n` +
+  `        "app_maskedId": "${call.server}",\n` +
   `        "tool_name": "${call.tool}",\n` +
   `        "args": ${call.args},\n`;
 

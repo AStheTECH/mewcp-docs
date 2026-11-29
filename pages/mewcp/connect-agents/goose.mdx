@@ -1,0 +1,113 @@
+---
+title: How to Connect Goose to MewCP
+navigation_label: Goose
+description: Add MewCP to Goose as a Streamable HTTP extension in the desktop app or the CLI, sign in with your MewCP account, and reach every app you have connected.
+---
+
+Goose is an open-source AI agent with a desktop app and a CLI. It adds remote MCP servers as Streamable HTTP extensions and signs in to them with OAuth. Add MewCP once, and Goose can use every app you have connected in MewCP: Gmail, Calendar, Slack, GitHub and the rest. There is no API key to paste.
+
+There are two ways to set it up:
+
+| Method                       | Best for         |
+| ---------------------------- | ---------------- |
+| [Desktop](#option-a-desktop) | The Goose app    |
+| [CLI](#option-b-cli)         | The Goose CLI    |
+
+---
+
+## Before you start
+
+- **Goose**, the desktop app or the CLI
+- **A MewCP account** with **at least one app connected** under [Apps](https://mewcp.com/dashboard/apps)
+
+---
+
+## Option A: Desktop
+
+<Stepper>
+
+1. **Add to Goose**
+
+   Open [Connect Agents → Goose](https://mewcp.com/dashboard/connect/goose) in the MewCP dashboard and click **Add to Goose**. This opens Goose with the extension filled in.
+
+1. **Or add it by hand**
+
+   Open the sidebar, click **Extensions**, then **Add custom extension**. Set the type to **Streamable HTTP**, name it `mewcp`, and paste this URL:
+
+   ```
+   https://gateway.mewcp.com/personal/mcp
+   ```
+
+1. **Sign in to MewCP**
+
+   A browser window opens when Goose connects. Sign in and click **Allow access**. No API key needed.
+
+</Stepper>
+
+---
+
+## Option B: CLI
+
+<Stepper>
+
+1. **Add the extension**
+
+   Run `goose configure`, choose **Add Extension**, then **Remote Extension (Streamable HTTP)**. Name it `mewcp` and paste this URL:
+
+   ```
+   https://gateway.mewcp.com/personal/mcp
+   ```
+
+1. **Or edit the config**
+
+   Add this under `extensions` in `~/.config/goose/config.yaml`:
+
+   ```yaml
+   extensions:
+     mewcp:
+       name: mewcp
+       type: streamable_http
+       uri: https://gateway.mewcp.com/personal/mcp
+       enabled: true
+       timeout: 300
+   ```
+
+1. **Sign in to MewCP**
+
+   Start a session. A browser window opens: sign in and click **Allow access**.
+
+   ```bash
+   goose session
+   ```
+
+</Stepper>
+
+This is the entire configuration either way. One entry reaches every app you have connected, and connecting another app later needs no change here.
+
+---
+
+## Check it works
+
+Start a new session and ask:
+
+```
+List the tools you can use from MewCP.
+```
+
+You will see four tools, not the tools of every app: `search`, `get_schema`, `manage_connections` and `call_tool`. That is expected. Goose uses them to find and run the right tool for whatever you ask. See [How MewCP works](/mewcp/getting-started#how-mewcp-works).
+
+---
+
+## Troubleshooting
+
+### Sign-in has expired or failed
+
+Start a new session so Goose connects and opens the sign-in window again. See [OAuth Sign-In](/mewcp/authentication/oauth-sign-in#troubleshooting) for errors on the sign-in page.
+
+### A `403` says your plan's billing period has ended
+
+Your MewCP plan needs renewing under [Billing](https://mewcp.com/dashboard/billing).
+
+---
+
+_Last updated on 29 November 2026._

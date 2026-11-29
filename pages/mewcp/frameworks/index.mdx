@@ -6,6 +6,8 @@ description: Give agents you build with the Claude Agent SDK, OpenAI Agents SDK,
 
 Agents you build in code connect to MewCP the same way any MCP client does: one URL and one key. Your agent gets every app connected to its toolset, and adding an app later needs no change in your code.
 
+Code runs without a browser, so it sends an [API key](/mewcp/authentication/mewcp-key) instead of [signing in](/mewcp/authentication/oauth-sign-in) the way AI apps such as Claude or Cursor do.
+
 ---
 
 ## Pick your framework
@@ -33,10 +35,10 @@ A toolset is the set of apps your agent can reach. Each one has its own MCP URL,
 | -------------- | ----------------------------------------------- | ------------------------------------------------------- |
 | Use it for     | An agent that works with your own accounts      | An agent you ship to your own users                     |
 | URL            | `https://gateway.mewcp.com/personal/mcp`        | `https://gateway.mewcp.com/<toolset-id>/mcp`            |
-| Key            | Your [API Key](/mewcp/authentication/mewcp-key) | The project's key, from the project's **API Keys** page |
+| Key            | Your [API key](/mewcp/authentication/mewcp-key) | The project's key, from the project's **API Keys** page |
 | Whose accounts | Yours                                           | The user named in `x-mewcp-enduser-id`                  |
 
-You find a project toolset's URL on its page in the dashboard, under **Projects → your project → Toolsets**.
+You find a project toolset's URL on its page in the dashboard, under **Projects → your project → Toolset**.
 
 ---
 
@@ -69,11 +71,11 @@ With a project toolset, one agent serves all your users. Add one more header to 
 x-mewcp-enduser-id: <your user's ID>
 ```
 
-MewCP runs the call against the accounts that user connected, and no one else's. Use the same ID you pass as `externalUserId` when your users connect their accounts through the [MewCP Auth API](/mewcp-auth).
+MewCP runs the call against the accounts that user connected, and no one else's. Use the same ID you pass as `endUserId` when your users connect their accounts through the [MewCP Auth API](/mewcp-auth).
 
 How you send a per-request header depends on the framework, so each guide shows it in its **Serve your users** section.
 
-If the user has not connected the app a tool needs, the call does not fail silently. It returns a link for that user to connect the app, which your agent can hand to them.
+If the user has not connected the app a tool needs, the call does not fail silently. It says that user has no connected account for the app, so your app can send them through the connect flow and retry.
 
 ---
 
@@ -81,11 +83,11 @@ If the user has not connected the app a tool needs, the call does not fail silen
 
 Your agent does not load the tools of every connected app. It sees four:
 
-| Tool            | What it does                                     |
-| --------------- | ------------------------------------------------ |
-| `search`        | Find tools by keyword across every connected app |
-| `get_schema`    | Get the parameters for the tools it picked       |
-| `list_accounts` | List the accounts connected for one app          |
-| `call_tool`     | Run the tool                                     |
+| Tool                 | What it does                                                   |
+| -------------------- | -------------------------------------------------------------- |
+| `search`             | Find tools by keyword across every connected app               |
+| `get_schema`         | Get the parameters for the tools it picked                     |
+| `manage_connections` | See which apps are connected and the aliases of their accounts |
+| `call_tool`          | Run the tool                                                   |
 
 The agent uses them in that order, so it can still pick the right tool when the toolset holds hundreds. Keeping the list to four keeps every request small, however many apps you connect. See [How MewCP works](/mewcp/getting-started#how-mewcp-works) for more.

@@ -17,7 +17,7 @@ The Anthropic SDK's MCP connector is different from other frameworks. Rather tha
 
 You cannot call `list_tools()` or `call_tool()` imperatively. The model drives all tool use.
 
-That suits MewCP well. Claude sees four tools, `search`, `get_schema`, `list_accounts`, and `call_tool`, and uses them to reach every app you have connected. See [How MewCP works](/mewcp/getting-started#how-mewcp-works).
+That suits MewCP well. Claude sees four tools, `search`, `get_schema`, `manage_connections`, and `call_tool`, and uses them to reach every app you have connected. See [How MewCP works](/mewcp/getting-started#how-mewcp-works).
 
 ---
 
@@ -62,7 +62,7 @@ One server entry covers every app you have connected. Connecting another app in 
 
 ## Choosing an account
 
-When you have connected more than one account for the same app, say which one you mean in the prompt. Claude will call `list_accounts` and pick it by alias:
+When you have connected more than one account for the same app, say which one you mean in the prompt. Claude will call `manage_connections` to see the accounts and pick it by alias:
 
 ```python
 messages=[
@@ -89,4 +89,4 @@ messages=[
 | Value          | Where to get it       |
 | -------------- | --------------------- |
 | `API_KEY`      | Dashboard -> API Keys |
-| Connected apps | Dashboard -> Servers  |
+| Connected apps | Dashboard -> Apps     |

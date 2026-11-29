@@ -31,7 +31,7 @@ async def main():
     ) as client:
         tools = await client.get_tools()
         print("Available tools:", [t.name for t in tools])
-        # -> ["search", "get_schema", "list_accounts", "call_tool"]
+        # -> ["search", "get_schema", "manage_connections", "call_tool"]
 
 asyncio.run(main())
 ```
@@ -49,7 +49,7 @@ call_tool = next(t for t in tools if t.name == "call_tool")
 
 result = await call_tool.ainvoke(
     {
-        "server_maskedId": "google-calendar",
+        "app_maskedId": "google-calendar",
         "tool_name": "list_events",
         "args": {
             "calendar_id": "primary",
@@ -107,4 +107,4 @@ The agent will call `search` to find the calendar tool, `get_schema` for its par
 | Value          | Where to get it       |
 | -------------- | --------------------- |
 | `API_KEY`      | Dashboard -> API Keys |
-| Connected apps | Dashboard -> Servers  |
+| Connected apps | Dashboard -> Apps     |

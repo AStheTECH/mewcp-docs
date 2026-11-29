@@ -1,111 +1,75 @@
 ---
 title: How to Connect VS Code to MewCP
 navigation_label: VS Code
-description: Add MewCP to VS Code and reach every app you have connected from GitHub Copilot Chat, in every workspace.
+description: Add MewCP to VS Code, sign in with your MewCP account, and reach every app you have connected from GitHub Copilot Chat in agent mode.
 ---
 
-Add MewCP to VS Code once, and GitHub Copilot Chat can use every app you have connected in MewCP: Gmail, Calendar, Slack, GitHub and the rest. VS Code connects to MewCP directly over HTTP, so there is nothing to install.
+Add MewCP to VS Code once, and GitHub Copilot Chat can use every app you have connected in MewCP: Gmail, Calendar, Slack, GitHub and the rest. VS Code connects to MewCP directly over HTTP and signs in with your MewCP account, so there is nothing to install and no API key to paste.
 
 There are two ways to set it up:
 
-| Method                                               | Where the key lives                         | Best for                                      |
-| ---------------------------------------------------- | ------------------------------------------- | --------------------------------------------- |
-| [Copilot config file](#option-a-copilot-config-file) | In the file                                 | Most people. Also works in GitHub Copilot CLI |
-| [Prompt for the key](#option-b-prompt-for-the-key)   | Stored securely by VS Code, not in the file | Keeping the key out of config files           |
+| Method                               | Best for                                  |
+| ------------------------------------ | ----------------------------------------- |
+| [One click](#option-a-one-click)     | Most people                               |
+| [MCP config](#option-b-mcp-config)   | Editing the config yourself, or one workspace only |
 
 ---
 
 ## Before you start
 
 - **VS Code** with **GitHub Copilot** set up ([Copilot in VS Code](https://code.visualstudio.com/docs/copilot/setup))
-- **A API Key** from **Dashboard → API Keys**, see [API Key](/mewcp/authentication/mewcp-key)
-- **At least one app connected** in the dashboard under **Servers**
+- **A MewCP account** with **at least one app connected** under [Apps](https://mewcp.com/dashboard/apps)
 
 ---
 
-## Option A: Copilot config file
+## Option A: One click
 
 <Stepper>
 
-1. **Open the file**
+1. **Add the server**
 
-   Create or open `~/.copilot/mcp-config.json` in your home folder. If you have set `COPILOT_HOME`, use `mcp-config.json` in that folder instead. On Windows, your home folder is `%USERPROFILE%`.
+   Open [Connect Agents → VS Code](https://mewcp.com/dashboard/connect/vscode) in the MewCP dashboard and click **Add to VS Code**. This opens VS Code with the server ready to install.
 
-1. **Add MewCP**
+1. **Sign in to MewCP**
 
-   Paste this into the file and replace `API_KEY` with your key:
-
-   ```json
-   {
-     "mcpServers": {
-       "mewcp": {
-         "type": "http",
-         "url": "https://gateway.mewcp.com/personal/mcp",
-         "headers": {
-           "Authorization": "Bearer API_KEY"
-         }
-       }
-     }
-   }
-   ```
-
-   Already have an `mcpServers` section? Add only the `"mewcp": { ... }` entry inside it.
-
-1. **Start it**
-
-   Open the Chat view and send a message. VS Code starts new servers when you send a chat message. The first time, it asks whether you trust MewCP. Confirm to start it.
+   A browser window opens the first time VS Code connects. Sign in and click **Allow access**. No API key needed.
 
 </Stepper>
 
-To share MewCP with everyone who works in a repository, put the same JSON in a `.mcp.json` file at the workspace root instead. Leave your key out of a file you commit: use Option B for that workspace, or have each person keep their own key in their user file.
-
 ---
 
-## Option B: Prompt for the key
-
-VS Code can ask for your key once and store it securely, so the key never sits in a config file.
+## Option B: MCP config
 
 <Stepper>
 
-1. **Open your user configuration**
+1. **Open your MCP config**
 
-   Open the Command Palette (`Cmd+Shift+P` on macOS, `Ctrl+Shift+P` on Windows and Linux) and run **MCP: Open User Configuration**. This opens `mcp.json` in your VS Code user profile.
+   Open the Command Palette (`Cmd+Shift+P` on macOS, `Ctrl+Shift+P` on Windows and Linux) and run **MCP: Open User Configuration**. For one project only, use `.vscode/mcp.json` in the workspace instead.
 
-1. **Add MewCP**
+1. **Add the server**
 
-   Paste this in. Note that this file uses `servers`, not `mcpServers`:
+   Note that this file uses `servers`, not `mcpServers`:
 
    ```json
    {
-     "inputs": [
-       {
-         "type": "promptString",
-         "id": "mewcp-key",
-         "description": "API Key",
-         "password": true
-       }
-     ],
      "servers": {
        "mewcp": {
          "type": "http",
-         "url": "https://gateway.mewcp.com/personal/mcp",
-         "headers": {
-           "Authorization": "Bearer ${input:mewcp-key}"
-         }
+         "url": "https://gateway.mewcp.com/personal/mcp"
        }
      }
    }
    ```
 
-1. **Enter your key**
+   Already have a `servers` section? Add only the `"mewcp": { ... }` entry inside it.
 
-   Save the file. When MewCP starts for the first time, VS Code asks for the **API Key**. Paste your key, without `Bearer`.
+1. **Start the server**
+
+   Click **Start** above the entry in `mcp.json`, then sign in to MewCP and click **Allow access** when the browser window opens.
 
 </Stepper>
 
-VS Code does not pass servers that prompt for input to [Agent Host](https://code.visualstudio.com/docs/agents/concepts/agent-host) sessions. If MewCP is missing there, use Option A.
-
-This is the entire configuration either way. One entry reaches every app you have connected, and connecting another app later needs no change here.
+This is the entire configuration either way. One entry reaches every app you have connected, and connecting another app later needs no change here. The file holds no secret, so a workspace's `.vscode/mcp.json` can go into git, and each person signs in with their own account.
 
 ---
 
@@ -113,7 +77,7 @@ This is the entire configuration either way. One entry reaches every app you hav
 
 Run **MCP: List Servers** from the Command Palette. MewCP should be listed as running. In the Chat view, select **Configure Tools** in the chat input to see its tools.
 
-You will see four tools, not the tools of every app: `search`, `get_schema`, `list_accounts` and `call_tool`. That is expected. Copilot uses them to find and run the right tool for whatever you ask. See [How MewCP works](/mewcp/getting-started#how-mewcp-works).
+You will see four tools, not the tools of every app: `search`, `get_schema`, `manage_connections` and `call_tool`. That is expected. Copilot uses them to find and run the right tool for whatever you ask. See [How MewCP works](/mewcp/getting-started#how-mewcp-works).
 
 Then ask Copilot in agent mode for something from an app you have connected:
 
@@ -125,11 +89,43 @@ VS Code may ask you to confirm each tool call.
 
 ---
 
+## Use an API key instead
+
+VS Code can ask for an [API key](/mewcp/authentication/mewcp-key) once and store it securely, so the key never sits in a config file. Use this entry in your user `mcp.json` instead of the one above:
+
+```json
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "mewcp-key",
+      "description": "MewCP API key",
+      "password": true
+    }
+  ],
+  "servers": {
+    "mewcp": {
+      "type": "http",
+      "url": "https://gateway.mewcp.com/personal/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:mewcp-key}"
+      }
+    }
+  }
+}
+```
+
+When MewCP starts for the first time, VS Code asks for the key. Paste the key from **Dashboard → API Keys**, without `Bearer`.
+
+VS Code does not pass servers that prompt for input to [Agent Host](https://code.visualstudio.com/docs/agents/concepts/agent-host) sessions. If MewCP is missing there, use sign-in instead.
+
+---
+
 ## Troubleshooting
 
 ### Chat shows an error for MewCP
 
-Run **MCP: List Servers**, select `mewcp`, and choose **Show Output**. The output shows why it failed to start or connect. You can also select the error in the Chat view and choose **Show Output**.
+Run **MCP: List Servers**, select `mewcp`, and choose **Show Output**. The output shows why it failed to start, connect or sign in. You can also select the error in the Chat view and choose **Show Output**.
 
 ### MewCP does not appear at all
 
@@ -142,13 +138,15 @@ Check the top-level key matches the file:
 
 Older guides put MCP servers in `settings.json` under `"mcp"`. Move the entry into one of the files above.
 
+### No sign-in window opens, or the sign-in failed
+
+Run **MCP: List Servers**, select `mewcp`, and restart it to start sign-in again. See [OAuth Sign-In](/mewcp/authentication/oauth-sign-in#troubleshooting) for errors on the sign-in page.
+
 ### The output shows `401` or `403`
 
-MewCP rejected the key.
-
-- Check the header reads `Bearer ` followed by the whole key, which starts with `mcp_live_`.
-- With Option B, enter the key alone when VS Code asks. The config already adds `Bearer `.
-- A `403` that says the billing period is not active means your MewCP plan needs renewing in the dashboard.
+- With sign-in, a `401` that says your sign-in has expired means VS Code needs to sign in again. Restart the server.
+- With an API key, enter the key alone when VS Code asks, since the config already adds `Bearer `. The key starts with `mewcp_proj_`.
+- A `403` that says your plan's billing period has ended means your MewCP plan needs renewing under [Billing](https://mewcp.com/dashboard/billing).
 
 ### MewCP was not started because you declined the trust prompt
 
@@ -160,4 +158,4 @@ On Copilot Business and Enterprise plans, an admin controls whether MCP servers 
 
 ---
 
-_Last checked against VS Code's documentation on 13 October 2026._
+_Last updated on 29 November 2026._

@@ -31,7 +31,7 @@ async def main():
     ) as server:
         tools = await server.list_tools()
         print("Available tools:", [t.name for t in tools])
-        # -> ["search", "get_schema", "list_accounts", "call_tool"]
+        # -> ["search", "get_schema", "manage_connections", "call_tool"]
 
 asyncio.run(main())
 ```
@@ -46,7 +46,7 @@ You get four tools rather than the tools of each app. Your agent uses them to re
 result = await server.call_tool(
     tool_name="call_tool",
     arguments={
-        "server_maskedId": "google-calendar",
+        "app_maskedId": "google-calendar",
         "tool_name": "list_events",
         "args": {
             "calendar_id": "primary",
@@ -98,4 +98,4 @@ The agent will call `search` to find the calendar tool, `get_schema` for its par
 | Value          | Where to get it       |
 | -------------- | --------------------- |
 | `API_KEY`      | Dashboard -> API Keys |
-| Connected apps | Dashboard -> Servers  |
+| Connected apps | Dashboard -> Apps     |
